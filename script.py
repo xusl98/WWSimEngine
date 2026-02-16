@@ -9,13 +9,13 @@ import matplotlib.pyplot as plt
 # -------------------------------
 core_actors = {
     "Germany": {
-        "military_capacity": 25,
+        "military_capacity": 85,
         "economic_stability": 15,
         "political_stability": 40,
         "public_radicalization": 15,
         "diplomatic_power": 30,
         "war_exhaustion": 70,
-        "treaty_burden": 80,
+        "treaty_burden": 10,
         "territorial_ambition": 50,
     },
     "France": {
@@ -112,14 +112,24 @@ for sa in secondary_actors:
 # -------------------------------
 core_events = [
     {
+        "name": "End WW1 - Armistice",
+        "year": 1918,
+        "effects": {
+            
+        },
+        "relationship_modifiers": [
+            
+        ]
+    },
+    {
         "name": "Treaty of Versailles",
         "year": 1919,
         "effects": {
             "Germany": {
                 "economic_stability": -35,
-                "treaty_burden": +40,
+                "treaty_burden": +60,
                 "public_radicalization": +25,
-                "military_capacity": -50
+                "military_capacity": -60
             }
         },
         "relationship_modifiers": [
@@ -132,7 +142,9 @@ core_events = [
         "name": "Weimar Republic Formation",
         "year": 1919,
         "effects": {
-            "Germany": {"political_stability": +20, "public_radicalization": -5}
+            "Germany": {"political_stability": +20, "public_radicalization": -5, "treaty_burden": -10},
+            "France": {"military_capacity": -20},
+            "United Kingdom": {"military_capacity": -20}
         },
         "relationship_modifiers": [
             ("Germany", "France", "diplomatic", +10),
@@ -181,7 +193,7 @@ core_events = [
         "name": "Rise of Hitler",
         "year": 1933,
         "effects": {
-            "Germany": {"public_radicalization": +20, "political_stability": -10, "military_capacity": +10}
+            "Germany": {"public_radicalization": +20, "political_stability": -10, "military_capacity": +10, "territorial_ambition": +10, "economic_stability": +15}
         },
         "relationship_modifiers": [
             ("Germany", "France", "diplomatic", -20),
@@ -195,7 +207,7 @@ core_events = [
         "year": 1936,
         "effects": {
             "Spain": {"political_stability": -50, "public_radicalization": +40},
-            "Germany": {"public_radicalization": +5, "political_stability": +5, "military_capacity": +5},
+            "Germany": {"public_radicalization": +5, "political_stability": +5, "military_capacity": +5, "territorial_ambition": +5},
             "Italy": {"public_radicalization": +5, "political_stability": +5, "military_capacity": +5},
             "USSR": {"public_radicalization": +5, "political_stability": -5, "military_capacity": +5}
         },
@@ -209,7 +221,7 @@ core_events = [
         "name": "Remilitarization of Rhineland",
         "year": 1936,
         "effects": {
-            "Germany": {"military_capacity": +15, "treaty_burden": -10},
+            "Germany": {"territorial_ambition": +5, "military_capacity": +15, "treaty_burden": -10},
             "France": {"military_capacity": +5},
             "United Kingdom": {"diplomatic_power": -5}
         },
@@ -218,20 +230,20 @@ core_events = [
             ("Germany", "United Kingdom", "diplomatic", -15),
             ("Germany", "Italy", "diplomatic", +5)
         ],
-        "conditions": lambda actors, relationships: actors["Germany"]["military_capacity"] > 50 and actors["Germany"]["treaty_burden"] < 60
+        "conditions": lambda actors, relationships: actors["Germany"]["military_capacity"] > 40 and actors["Germany"]["treaty_burden"] < 70
     },
     {
         "name": "Anschluss (Austria)",
         "year": 1938,
         "effects": {
-            "Germany": {"territorial_ambition": +5, "military_capacity": +5},
+            "Germany": {"territorial_ambition": +5, "military_capacity": +5, "economic_stability": +15},
             "Italy": {"diplomatic_power": -5}
         },
         "relationship_modifiers": [
             ("Germany", "Italy", "diplomatic", +10),
             ("Germany", "Austria", "diplomatic", +30)
         ],
-        "conditions": lambda actors, relationships: actors["Germany"]["territorial_ambition"] > 50
+        "conditions": lambda actors, relationships: actors["Germany"]["territorial_ambition"] > 55
     },
     {
         "name": "Munich Agreement",
@@ -245,13 +257,13 @@ core_events = [
             ("Germany", "France", "diplomatic", +10),
             ("Germany", "United Kingdom", "diplomatic", +10)
         ],
-        "conditions": lambda actors, relationships: actors["Germany"]["territorial_ambition"] > 55
+        "conditions": lambda actors, relationships: actors["Germany"]["territorial_ambition"] > 60
     },
     {
         "name": "Invasion of Poland",
         "year": 1939,
         "effects": {
-            "Germany": {"military_capacity": -5},
+            "Germany": {"military_capacity": -5, "territorial_ambition": +5, "diplomatic_power": -10, "public_radicalization": +10},
             "France": {"war_exhaustion": +10},
             "United Kingdom": {"war_exhaustion": +10}
         },
@@ -260,7 +272,7 @@ core_events = [
             ("Germany", "France", "diplomatic", -50),
             ("Germany", "United Kingdom", "diplomatic", -50)
         ],
-        "conditions": lambda actors, relationships: actors["Germany"]["territorial_ambition"] > 60 and actors["Germany"]["military_capacity"] > 70
+        "conditions": lambda actors, relationships: actors["Germany"]["territorial_ambition"] > 65 and actors["Germany"]["military_capacity"] > 70
     }
 ]
 
@@ -305,10 +317,10 @@ def apply_event(event, core_actors, relationships):
         for other_actor in core_actors:
             if actor != other_actor:
                 other_props = core_actors[other_actor]
-                core_actors[actor]["military_capacity"] += other_props.get("military_capacity",0) * (-relationships[other_actor][actor]["diplomatic"]/100)
-                core_actors[actor]["public_radicalization"] += other_props.get("public_radicalization",0) * (-relationships[other_actor][actor]["diplomatic"]/100) * 0.1
-                core_actors[actor]["political_stability"] += other_props.get("political_stability",0) * (relationships[other_actor][actor]["diplomatic"]/100)
-                core_actors[actor]["economic_stability"] += other_props.get("economic_stability",0) * (relationships[other_actor][actor]["diplomatic"]/100)
+                core_actors[actor]["public_radicalization"] += other_props.get("public_radicalization",0) * (-relationships[other_actor][actor]["diplomatic"]/100) * 0.05
+                core_actors[actor]["military_capacity"] += other_props.get("military_capacity",0) * (-relationships[other_actor][actor]["diplomatic"]/100) * 0.05
+                core_actors[actor]["political_stability"] += other_props.get("political_stability",0) * (relationships[other_actor][actor]["diplomatic"]/100) * 0.05
+                core_actors[actor]["economic_stability"] += other_props.get("economic_stability",0) * (relationships[other_actor][actor]["diplomatic"]/100) * 0.05
 
 
     # Apply relationship modifiers
@@ -323,32 +335,32 @@ def compute_war_probability(core_actors):
     germany = core_actors["Germany"]
     france = core_actors["France"]
     uk = core_actors["United Kingdom"]
-    
+
     # Relative military vs main rivals
     rivals_military = france["military_capacity"] + uk["military_capacity"]
-    military_factor = 0.5 * germany["military_capacity"] / max(1, rivals_military)
-    
+    military_factor = germany["military_capacity"] / (max(1, rivals_military) * 0.9)  # slightly smaller weight
+    # print("<<<")
+    # print(germany["military_capacity"], rivals_military, military_factor)
+    # print(">>>")
+
     # Hitler’s internal motivation
-    radicalization_factor = 0.05 * germany["public_radicalization"] / 100
-    # print(germany["public_radicalization"])
-    ambition_factor = 0.2 * germany["territorial_ambition"] / 100
+    radicalization_factor = 0.3 * germany["public_radicalization"] / 100  # smaller weight early
+
+    # Territorial ambition and diplomacy
+    ambition_factor = 0.15 * germany["territorial_ambition"] / 100
     diplomacy_factor = 0.2 * germany["diplomatic_power"] / 100
-    
+
     # War exhaustion reduces probability
-    exhaustion_factor = 0.45 * germany["war_exhaustion"] / 100
-    
-    # Weighted combination tuned for 1939 trigger
-    war_score = (
-        military_factor +        # relative military power
-        radicalization_factor + # radicalization
-        ambition_factor -       # territorial goals
-        diplomacy_factor -     # diplomacy delays
-        exhaustion_factor      # war fatigue lowers early probability
-    )
-    
+    exhaustion_factor = 0.13 * germany["war_exhaustion"] / 100
+
+    # Combine factors
+    war_score = military_factor + radicalization_factor + ambition_factor - diplomacy_factor - exhaustion_factor
+
+    # Clamp to [0,1]
     war_prob = max(0, min(1, war_score))
-    print(f"Computed war probability: {war_prob:.2f} (military_factor={military_factor:.2f}, radicalization_factor={radicalization_factor:.2f}, ambition_factor={ambition_factor:.2f}, diplomacy_factor={diplomacy_factor:.2f}, exhaustion_factor={exhaustion_factor:.2f})")
+    # print(f"Computed war probability: {war_prob:.2f} (military_factor={military_factor:.2f}, radicalization_factor={radicalization_factor:.2f}, ambition_factor={ambition_factor:.2f}, diplomacy_factor={diplomacy_factor:.2f}, exhaustion_factor={exhaustion_factor:.2f})")
     return war_prob
+
 
 
 
@@ -356,7 +368,7 @@ def compute_war_probability(core_actors):
 # -------------------------------
 # Step 6: Simulation Loop
 # -------------------------------
-war_threshold = 0.85
+war_threshold = 0.9
 simulation_history = []
 
 default_attrs = {
@@ -370,14 +382,23 @@ default_attrs = {
     "territorial_ambition": 0
 }
 
+
+# print(core_actors["Germany"]["economic_stability"])
 # Fill missing keys for all actors
 for actor, props in core_actors.items():
     for k, v in default_attrs.items():
         props.setdefault(k, v)
 
+# print(core_actors["Germany"]["economic_stability"])
+core_actors["Germany"]["public_radicalization"] = 10  # lower than 15
+core_actors["Germany"]["territorial_ambition"] = 45   # lower than 50
+core_actors["Germany"]["economic_stability"] = 15
+
 
 for event in sorted(core_events, key=lambda e: e["year"]):
+    # print(core_actors["Germany"]["economic_stability"])
     print(f"Applying event: {event['name']} (Year {event['year']})")
+    # print(core_actors["Germany"]["military_capacity"], core_actors["Germany"]["public_radicalization"], core_actors["Germany"]["territorial_ambition"], core_actors["Germany"]["treaty_burden"])
     if "conditions" in event:
         if not event["conditions"](core_actors, relationships):
             continue
@@ -396,7 +417,7 @@ for event in sorted(core_events, key=lambda e: e["year"]):
     war_prob = compute_war_probability(core_actors)
 
     import copy
-
+    print(f"Snapshot for year {event['year']}: Austria economic stability = {core_actors['Austria']['economic_stability']}")
     snapshot = copy.deepcopy(core_actors)
     snapshot["war_probability"] = war_prob
     snapshot["year"] = event["year"]
@@ -414,17 +435,17 @@ for event in sorted(core_events, key=lambda e: e["year"]):
 years = [snap["year"] for snap in simulation_history]
 attributes = ["military_capacity", "economic_stability", "political_stability", "public_radicalization"]
 
-# for attr in attributes:
-#     plt.figure(figsize=(10,6))
-#     for actor in core_actors:
-#         values = [snap[actor].get(attr,0) for snap in simulation_history]
-#         plt.plot(years, values, marker='o', label=actor)
-#     plt.title(f"{attr.replace('_',' ').title()} Over Time")
-#     plt.xlabel("Year")
-#     plt.ylabel(attr.replace('_',' ').title())
-#     plt.legend()
-#     plt.grid(True)
-#     plt.show()
+for attr in attributes:
+    plt.figure(figsize=(10,6))
+    for actor in core_actors:
+        values = [snap[actor].get(attr,0) for snap in simulation_history]
+        plt.plot(years, values, marker='o', label=actor)
+    plt.title(f"{attr.replace('_',' ').title()} Over Time")
+    plt.xlabel("Year")
+    plt.ylabel(attr.replace('_',' ').title())
+    plt.legend()
+    plt.grid(True)
+    plt.show()
 
 war_probs = [snap["war_probability"] for snap in simulation_history]
 plt.figure(figsize=(10,6))
